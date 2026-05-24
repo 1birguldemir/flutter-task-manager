@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'providers/task_provider.dart';
 import 'screens/home_screen.dart';
+import 'screens/register_screen.dart';
+import 'screens/login_screen.dart';
 
 void main() {
   runApp(
@@ -23,7 +25,7 @@ class TaskManagerApp extends StatelessWidget {
       theme: ThemeData(
         primarySwatch: Colors.deepPurple,
       ),
-      home: const HomeScreen(), // Uygulama açıldığında HomeScreen'i gösterir
+      home: const LoginScreen(), // Uygulama açıldığında LoginScreen'i gösterir
     );
   }
 }

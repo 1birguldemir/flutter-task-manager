@@ -18,10 +18,15 @@ class TaskProvider extends ChangeNotifier{
     }
   }
 
+  void toggleTaskStatus(Task task){ // Görevin tamamlanma durumunu değiştiren bir yöntem
+    task.completed = !task.completed;
+    notifyListeners();
+  }
+
   List<Task> get tasks => _tasks;
 
   void addTask(Task newTask){
-    _tasks.add(newTask);
+    _tasks.insert(0,newTask);// Yeni görevi listenin başına ekliyoruz
     notifyListeners();
   }
 }
