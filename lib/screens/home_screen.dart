@@ -7,23 +7,40 @@ class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    var taskProvider = Provider.of<TaskProvider>(context);
+  Widget build(BuildContext context) { 
+    var taskProvider = Provider.of<TaskProvider>(context); // TaskProvider'ı context üzerinden alır
     return Scaffold(
       appBar: AppBar(title: const Text('Task Manager')),
-      body: ListView.builder(
+      body: ListView.builder( 
         itemCount: taskProvider.tasks.length,
         itemBuilder: (context,index){
           var task = taskProvider.tasks[index];
 
-          return ListTile(
+          return ListTile( 
             title: Text(task.title),
-            leading: Checkbox(
+            leading: Checkbox( // Görevin tamamlanma durumunu göstermek ve değiştirmek için bir Checkbox widget'ı
               value: task.completed,
               onChanged: (value){
                 taskProvider.toggleTaskStatus(task);
               }
-            )
+            ),
+            trailing: Row( // Görevi düzenleme ve silme butonlarını içeren bir Row widget'ı
+              mainAxisSize: MainAxisSize.min, // Row'un minimum genişliğe sahip olmasını sağlar
+              children: [
+                IconButton(
+                  icon: const Icon(Icons.edit, color:Colors.blue),
+                  onPressed: (){
+                    showUpdateDialog(context, task, taskProvider); // Görevi düzenlemek için bir dialog gösterir
+                  },
+                ),
+                IconButton(
+                  icon: const Icon(Icons.delete, color: Colors.red),
+                  onPressed: (){
+                    taskProvider.removeTask(task); // Görevi siler
+                  },
+                ),
+              ],
+            ),
           );
         },
       ),
@@ -66,6 +83,42 @@ class HomeScreen extends StatelessWidget {
       },
       child: const Icon(Icons.add), //Üzerine "+" ikonu ekler
       ),
+    );
+  }
+  void showUpdateDialog(BuildContext context, Task task, TaskProvider taskProvider){
+    TextEditingController taskController = TextEditingController(text: task.title);
+    showDialog(
+      context: context,
+      builder: (context){
+        return AlertDialog(
+          title: const Text('Update Task'),
+          content: TextField(
+            controller: taskController,
+          ),
+          actions:[
+            TextButton(
+              onPressed:() {
+                Navigator.pop(context);
+              },
+              child: const Text('Cancel')
+            ),
+            ElevatedButton(
+              onPressed: () {
+                if(taskController.text.isNotEmpty){
+                  Task updatedTask = Task(
+                    id: task.id,
+                    title: taskController.text, // TextField'dan alınan yeni başlığı kullanır
+                    completed: task.completed, // Mevcut tamamlanma durumunu korur
+                  );
+                  taskProvider.updateTask(updatedTask); // Görevi günceller
+                  Navigator.pop(context); // Dialogu kapatır
+                }
+              },
+              child: const Text('Update')
+            ),
+          ],
+        );
+      }
     );
   }
 }
